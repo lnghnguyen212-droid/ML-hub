@@ -1,0 +1,2 @@
+function preview(){const p=projects[Number($('#choose').value)];$('#preview').textContent=p.name+' · '+p.tags.join(' / ')+' · API chưa kết nối';}$('#choose').onchange=preview;$('#inspect').onclick=()=>{show(Number($('#choose').value));location.hash='detail'};
+$('#health-check').onclick=async()=>{const b=$('#health-check');b.disabled=true;$('#health-result').textContent='Đang kiểm tra…';$('#health-result').textContent=await checkHealth(projects[Number($('#choose').value)]);b.disabled=false;};

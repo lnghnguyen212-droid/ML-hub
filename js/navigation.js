@@ -1,0 +1,1 @@
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))})},{threshold:.5});document.querySelectorAll('section').forEach(s=>observer.observe(s));

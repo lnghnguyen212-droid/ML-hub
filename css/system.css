@@ -1,0 +1,4 @@
+.architecture{width:45%;text-align:center}
+.architecture i{display:block;font-style:normal;color:#a8b9f7}
+.modules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modules>div{font-size:13px}

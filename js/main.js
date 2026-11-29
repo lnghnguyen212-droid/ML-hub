@@ -1,0 +1,1 @@
+show(0);preview();$('#refresh-system').onclick=async()=>{const b=$('#refresh-system');b.disabled=true;const statuses=await Promise.all(projects.map(checkHealth));$('#system-status').replaceChildren(...statuses.map((s,i)=>{const el=document.createElement('span');el.textContent='DA'+(i+1)+' · '+s;return el}));b.disabled=false;};

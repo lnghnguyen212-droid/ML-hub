@@ -1,0 +1,1 @@
+$('#login').onclick=()=>$('#auth').showModal();

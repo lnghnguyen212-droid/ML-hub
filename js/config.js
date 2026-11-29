@@ -1,0 +1,2 @@
+// Điền URL ứng dụng và URL gốc API tại đây.
+const projects=[{name:'Iris Classifier',desc:'Phân loại hoa Iris bằng SVM.',tags:['SVM','Classification'],icon:'✳',url:'',api:''},{name:'Breast Cancer AI',desc:'Mô hình phân loại khối u phục vụ học tập, không thay thế chẩn đoán y tế.',tags:['SVM','Classification'],icon:'⌬',url:'',api:''},{name:'AirVision AI',desc:'Dự báo chất lượng không khí.',tags:['Random Forest','Ensemble'],icon:'≋',url:'',api:''},{name:'Project 04',desc:'Nội dung sẽ được cập nhật.',tags:['Machine Learning'],icon:'◈',url:'',api:''}];

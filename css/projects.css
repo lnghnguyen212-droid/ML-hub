@@ -1,0 +1,7 @@
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin-top:30px}
+.card,.panel,.modules>div{border:1px solid #a6b1d438;background:#161d32bd;border-radius:16px;padding:24px;backdrop-filter:blur(12px)}
+.card{text-align:left;min-height:200px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-8px);border-color:#a9b9ff}
+.symbol{font-size:42px;color:#b8c5fa;display:block}
+.card strong{display:block;font-size:19px}
+.card{display:flex;flex-direction:column;gap:8px}.card strong{margin-bottom:auto}
