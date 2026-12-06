@@ -176,3 +176,38 @@ async function restoreAccount() {
 }
 
 restoreAccount();
+
+function requireLogin(event) {
+    if (!currentUser) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        authForm.reset();
+        setAuthMode("login");
+        authDialog.showModal();
+
+        showAuthMessage(
+            "Vui lòng đăng nhập để sử dụng chức năng này!"
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
+const protectedButtons = [
+    "launch",
+    "inspect",
+    "health-check",
+    "refresh-system"
+];
+
+protectedButtons.forEach(id => {
+    const button = document.getElementById(id);
+
+    if (button) {
+        button.addEventListener("click", requireLogin, true);
+    }
+});
+

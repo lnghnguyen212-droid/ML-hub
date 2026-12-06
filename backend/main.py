@@ -86,26 +86,16 @@ def health():
     }
 
 
+
 @app.get("/api/services")
-async def services():
+async def services(request: Request):
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
     return await check_all_services()
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-app.mount(
-    "/css",
-    StaticFiles(directory=BASE_DIR / "css"),
-    name="css"
-)
-
-app.mount(
-    "/js",
-    StaticFiles(directory=BASE_DIR / "js"),
-    name="js"
-)
-
-
 @app.get("/")
 def home():
     from fastapi.responses import FileResponse
