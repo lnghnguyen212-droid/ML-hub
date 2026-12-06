@@ -1,3 +1,4 @@
+
 import os
 import secrets
 
@@ -12,21 +13,37 @@ from .gateway import check_all_services
 from .database import init_db
 from .auth import register_user, login_user
 
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 app = FastAPI(
     title="ML Nexus API",
     version="1.0.0"
 )
 
+
+# Cau hinh phien dang nhap
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SESSION_SECRET") or secrets.token_hex(32),
+    same_site="lax",
+    https_only=os.getenv("RENDER") == "true"
+)
+
+
+# Khoi tao database
 @app.on_event("startup")
 def startup():
     init_db()
 
 
+# Du lieu dang nhap va dang ky
 class UserInput(BaseModel):
     username: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=8, max_length=128)
 
 
+# API dang ky
 @app.post("/api/register")
 def register(data: UserInput):
     success, message = register_user(
@@ -42,7 +59,7 @@ def register(data: UserInput):
     }
 
 
-
+# API dang nhap
 @app.post("/api/login")
 def login(data: UserInput, request: Request):
     success, message = login_user(
@@ -61,6 +78,7 @@ def login(data: UserInput, request: Request):
     }
 
 
+# Kiem tra tai khoan dang nhap
 @app.get("/api/me")
 def get_current_user(request: Request):
     username = request.session.get("user")
@@ -70,6 +88,8 @@ def get_current_user(request: Request):
 
     return {"username": username}
 
+
+# API dang xuat
 @app.post("/api/logout")
 def logout(request: Request):
     request.session.clear()
@@ -78,6 +98,9 @@ def logout(request: Request):
         "success": True,
         "message": "Đăng xuất thành công!"
     }
+
+
+# Kiem tra trang thai DA4
 @app.get("/health")
 def health():
     return {
@@ -86,7 +109,7 @@ def health():
     }
 
 
-
+# Kiem tra trang thai DA1, DA2, DA3
 @app.get("/api/services")
 async def services(request: Request):
     if not request.session.get("user"):
@@ -96,8 +119,25 @@ async def services(request: Request):
         )
 
     return await check_all_services()
+
+
+# Ket noi CSS
+app.mount(
+    "/css",
+    StaticFiles(directory=BASE_DIR / "css"),
+    name="css"
+)
+
+
+# Ket noi JavaScript
+app.mount(
+    "/js",
+    StaticFiles(directory=BASE_DIR / "js"),
+    name="js"
+)
+
+
+# Trang chu
 @app.get("/")
 def home():
-    from fastapi.responses import FileResponse
-
     return FileResponse(BASE_DIR / "index.html")
