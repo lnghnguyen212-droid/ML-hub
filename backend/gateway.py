@@ -1,4 +1,5 @@
 
+import os
 import asyncio
 import time
 import httpx
@@ -48,3 +49,20 @@ async def check_all_services():
         ]
 
         return await asyncio.gather(*tasks)
+    import os
+
+async def predict_iris(data):
+    url = os.getenv(
+        "DA1_SERVICE_URL",
+        "http://127.0.0.1:8001"
+    )
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.post(
+            url.rstrip("/") + "/predict",
+            json=data
+        )
+
+        response.raise_for_status()
+
+        return response.json()

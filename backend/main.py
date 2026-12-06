@@ -9,7 +9,8 @@ from fastapi.responses import FileResponse
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel, Field
 
-from .gateway import check_all_services
+from .gateway import check_all_services, predict_iris
+import httpx
 from .database import init_db
 from .auth import register_user, login_user
 
@@ -120,7 +121,29 @@ async def services(request: Request):
 
     return await check_all_services()
 
+@app.post("/api/da1/predict")
+async def da1_predict(data: dict, request: Request):
 
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
+    try:
+        return await predict_iris(data)
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Không thể kết nối dịch vụ DA1!"
+        )
+
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail="Dịch vụ DA1 không thể xử lý yêu cầu!"
+        )
 # Ket noi CSS
 app.mount(
     "/css",

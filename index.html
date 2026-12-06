@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/system.css">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="/css/playground.css?v=3">
 </head>
 
 <body><canvas id="space" aria-hidden="true"></canvas>
@@ -54,14 +55,73 @@
             </div>
         </section>
         <section id="playground">
-            <div class="copy"><small>03 / INTERACTIVE LAB</small>
-                <h2>AI Playground</h2>
-                <p>Chọn dự án để xem thông tin tích hợp. Chưa kết nối API dự đoán thực tế.</p><label for="choose">Dự
-                    án</label><select id="choose"></select>
-                <div class="panel" id="preview"></div><button id="health-check" type="button">Kiểm tra API</button>
-                <p id="health-result" role="status"></p><button id="inspect">Xem chi tiết dự án →</button>
-            </div>
-        </section>
+    <div class="copy">
+        <small>03 / INTERACTIVE LAB</small>
+        <h2>Machine Learning Playground</h2>
+
+        <p>Trải nghiệm trực tiếp các mô hình Machine Learning.</p>
+
+        <label for="choose">Dự án</label>
+        <select id="choose"></select>
+
+        <div class="panel" id="preview"></div>
+
+        <div id="iris-lab" class="panel" hidden>
+            <h3>Phân loại hoa Iris</h3>
+
+            <form id="iris-form">
+                <div class="iris-grid">
+                    <label>
+                        Chiều dài đài hoa (cm)
+                        <input id="sepal-length" type="number"
+                               min="0.1" step="0.1" value="5.1" required>
+                    </label>
+
+                    <label>
+                        Chiều rộng đài hoa (cm)
+                        <input id="sepal-width" type="number"
+                               min="0.1" step="0.1" value="3.5" required>
+                    </label>
+
+                    <label>
+                        Chiều dài cánh hoa (cm)
+                        <input id="petal-length" type="number"
+                               min="0.1" step="0.1" value="1.4" required>
+                    </label>
+
+                    <label>
+                        Chiều rộng cánh hoa (cm)
+                        <input id="petal-width" type="number"
+                               min="0.1" step="0.1" value="0.2" required>
+                    </label>
+                </div>
+
+                <label for="iris-kernel">Kernel SVM</label>
+
+                <select id="iris-kernel">
+                    <option value="linear">Linear</option>
+                    <option value="rbf">RBF</option>
+                    <option value="poly">Polynomial</option>
+                    <option value="sigmoid">Sigmoid</option>
+                </select>
+
+                <button id="iris-predict" type="submit">
+                    Dự đoán ngay
+                </button>
+            </form>
+
+            <div id="iris-result" role="status"></div>
+        </div>
+
+        <button id="health-check" type="button">
+            Kiểm tra API
+        </button>
+
+        <p id="health-result" role="status"></p>
+
+        <button id="inspect">Xem chi tiết dự án →</button>
+    </div>
+</section>
         <section id="system">
             <div class="copy"><small>04 / SYSTEM</small>
                 <h2>Kiến trúc hệ thống</h2>
@@ -144,7 +204,7 @@
     <script defer src="js/config.js"></script>
     <script defer src="js/projects.js"></script>
     <script defer src="js/api.js"></script>
-    <script defer src="js/playground.js"></script>
+    <script defer src="js/playground.js?v=2"></script>
     <script defer src="js/auth.js"></script>
     <script defer src="js/space.js"></script>
     <script defer src="js/navigation.js"></script>
