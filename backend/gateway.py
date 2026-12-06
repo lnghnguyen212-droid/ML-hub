@@ -1,0 +1,50 @@
+
+import asyncio
+import time
+import httpx
+
+from .config import PROJECTS
+
+
+async def check_service(project_id, client):
+    project = PROJECTS[project_id]
+    start = time.perf_counter()
+
+    try:
+        response = await client.get(
+            project["url"] + project["health"]
+        )
+
+        latency = round(
+            (time.perf_counter() - start) * 1000, 2
+        )
+
+        return {
+            "id": project_id,
+            "name": project["name"],
+            "status": "online" if response.is_success else "error",
+            "latency": latency,
+            "status_code": response.status_code
+        }
+
+    except httpx.RequestError:
+        return {
+            "id": project_id,
+            "name": project["name"],
+            "status": "unreachable",
+            "latency": None
+        }
+
+
+async def check_all_services():
+    async with httpx.AsyncClient(
+        timeout=60,
+        follow_redirects=True
+    ) as client:
+
+        tasks = [
+            check_service(project_id, client)
+            for project_id in PROJECTS
+        ]
+
+        return await asyncio.gather(*tasks)
