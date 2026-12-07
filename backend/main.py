@@ -12,7 +12,9 @@ from .gateway import (
     check_all_services,
     predict_iris,
     predict_cancer,
-    get_cancer_sample
+    get_cancer_sample,
+    predict_air_quality,
+    get_air_quality_sample
 )
 import httpx
 from .database import init_db
@@ -197,6 +199,55 @@ async def da2_sample(request: Request):
         raise HTTPException(
             status_code=e.response.status_code,
             detail="Không thể lấy dữ liệu mẫu!"
+        )
+    # API du doan DA3
+@app.post("/api/da3/predict")
+async def da3_predict(data: dict, request: Request):
+
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
+    try:
+        return await predict_air_quality(data)
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Không thể kết nối dịch vụ DA3!"
+        )
+
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail="Dịch vụ DA3 không thể xử lý yêu cầu!"
+        )
+
+# API lay du lieu mau DA3
+@app.get("/api/da3/sample")
+async def da3_sample(request: Request):
+
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
+    try:
+        return await get_air_quality_sample()
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Không thể kết nối dịch vụ DA3!"
+        )
+
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail="Không thể lấy dữ liệu mẫu DA3!"
         )
 # Ket noi CSS
 app.mount(

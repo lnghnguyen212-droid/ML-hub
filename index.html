@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="css/system.css">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="/css/playground.css?v=4">
+    <link rel="stylesheet" href="/css/playground.css?v=5">
 </head>
 
 <body><canvas id="space" aria-hidden="true"></canvas>
@@ -154,6 +154,40 @@
     <div id="cancer-result" role="status"></div>
 
 </div>
+<div id="air-lab" class="panel" hidden>
+
+    <h3>Ước tính chất lượng không khí</h3>
+
+    <p class="air-description">
+        Random Forest + Gradient Boosting
+    </p>
+
+    <p class="air-warning">
+        Mô hình được huấn luyện trên dữ liệu mô phỏng.
+        Kết quả chỉ phục vụ học tập.
+    </p>
+
+    <button id="air-sample" type="button">
+        Điền dữ liệu mẫu
+    </button>
+
+    <form id="air-form">
+
+        <h4>Thông số ô nhiễm</h4>
+        <div id="air-pollution" class="air-grid"></div>
+
+        <h4>Thông số khí tượng</h4>
+        <div id="air-weather" class="air-grid"></div>
+
+        <button id="air-predict" type="submit">
+            Ước tính PM2.5
+        </button>
+
+    </form>
+
+    <div id="air-result" role="status"></div>
+
+</div>
         <button id="health-check" type="button">
             Kiểm tra API
         </button>
@@ -245,7 +279,7 @@
     <script defer src="js/config.js"></script>
     <script defer src="js/projects.js"></script>
     <script defer src="js/api.js"></script>
-    <script defer src="js/playground.js?v=3"></script>
+    <script defer src="js/playground.js?v=4"></script>
     <script defer src="js/auth.js"></script>
     <script defer src="js/space.js"></script>
     <script defer src="js/navigation.js"></script>

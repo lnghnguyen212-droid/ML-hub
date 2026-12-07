@@ -94,3 +94,31 @@ async def get_cancer_sample():
 
         response.raise_for_status()
         return response.json()
+async def predict_air_quality(data):
+    url = os.getenv(
+        "DA3_SERVICE_URL",
+        "http://127.0.0.1:8003"
+    )
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.post(
+            url.rstrip("/") + "/predict",
+            json=data
+        )
+
+        response.raise_for_status()
+        return response.json()
+
+async def get_air_quality_sample():
+    url = os.getenv(
+        "DA3_SERVICE_URL",
+        "http://127.0.0.1:8003"
+    )
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.get(
+            url.rstrip("/") + "/sample"
+        )
+
+        response.raise_for_status()
+        return response.json()
