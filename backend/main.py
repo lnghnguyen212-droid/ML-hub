@@ -8,8 +8,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel, Field
-
-from .gateway import check_all_services, predict_iris
+from .gateway import (
+    check_all_services,
+    predict_iris,
+    predict_cancer,
+    get_cancer_sample
+)
 import httpx
 from .database import init_db
 from .auth import register_user, login_user
@@ -143,6 +147,56 @@ async def da1_predict(data: dict, request: Request):
         raise HTTPException(
             status_code=e.response.status_code,
             detail="Dịch vụ DA1 không thể xử lý yêu cầu!"
+        )
+    # API du doan DA2
+@app.post("/api/da2/predict")
+async def da2_predict(data: dict, request: Request):
+
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
+    try:
+        return await predict_cancer(data)
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Không thể kết nối dịch vụ DA2!"
+        )
+
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail="Dịch vụ DA2 không thể xử lý yêu cầu!"
+        )
+
+
+# API lay du lieu mau DA2
+@app.get("/api/da2/sample")
+async def da2_sample(request: Request):
+
+    if not request.session.get("user"):
+        raise HTTPException(
+            status_code=401,
+            detail="Vui lòng đăng nhập!"
+        )
+
+    try:
+        return await get_cancer_sample()
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Không thể kết nối dịch vụ DA2!"
+        )
+
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=e.response.status_code,
+            detail="Không thể lấy dữ liệu mẫu!"
         )
 # Ket noi CSS
 app.mount(

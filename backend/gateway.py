@@ -56,7 +56,6 @@ async def predict_iris(data):
         "DA1_SERVICE_URL",
         "http://127.0.0.1:8001"
     )
-
     async with httpx.AsyncClient(timeout=60) as client:
         response = await client.post(
             url.rstrip("/") + "/predict",
@@ -65,4 +64,33 @@ async def predict_iris(data):
 
         response.raise_for_status()
 
+        return response.json()
+async def predict_cancer(data):
+    url = os.getenv(
+        "DA2_SERVICE_URL",
+        "http://127.0.0.1:8002"
+    )
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.post(
+            url.rstrip("/") + "/predict",
+            json=data
+        )
+
+        response.raise_for_status()
+        return response.json()
+
+
+async def get_cancer_sample():
+    url = os.getenv(
+        "DA2_SERVICE_URL",
+        "http://127.0.0.1:8002"
+    )
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.get(
+            url.rstrip("/") + "/sample"
+        )
+
+        response.raise_for_status()
         return response.json()

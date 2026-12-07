@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="css/system.css">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="/css/playground.css?v=3">
+    <link rel="stylesheet" href="/css/playground.css?v=4">
 </head>
 
 <body><canvas id="space" aria-hidden="true"></canvas>
@@ -112,7 +112,48 @@
 
             <div id="iris-result" role="status"></div>
         </div>
+<div id="cancer-lab" class="panel" hidden>
 
+    <h3>Phân loại ung thư vú</h3>
+
+    <p class="cancer-description">
+        Support Vector Machine · RBF Kernel · 30 Features
+    </p>
+
+    <p class="cancer-warning">
+        Mô hình phục vụ học tập, không thay thế chẩn đoán y khoa.
+    </p>
+
+    <button id="cancer-sample" type="button">
+        Điền dữ liệu mẫu
+    </button>
+
+    <form id="cancer-form">
+
+        <details open>
+            <summary>01. Giá trị trung bình (Mean)</summary>
+            <div id="cancer-mean" class="cancer-grid"></div>
+        </details>
+
+        <details>
+            <summary>02. Sai số chuẩn (Error)</summary>
+            <div id="cancer-error" class="cancer-grid"></div>
+        </details>
+
+        <details>
+            <summary>03. Giá trị Worst</summary>
+            <div id="cancer-worst" class="cancer-grid"></div>
+        </details>
+
+        <button id="cancer-predict" type="submit">
+            Dự đoán ngay
+        </button>
+
+    </form>
+
+    <div id="cancer-result" role="status"></div>
+
+</div>
         <button id="health-check" type="button">
             Kiểm tra API
         </button>
@@ -204,7 +245,7 @@
     <script defer src="js/config.js"></script>
     <script defer src="js/projects.js"></script>
     <script defer src="js/api.js"></script>
-    <script defer src="js/playground.js?v=2"></script>
+    <script defer src="js/playground.js?v=3"></script>
     <script defer src="js/auth.js"></script>
     <script defer src="js/space.js"></script>
     <script defer src="js/navigation.js"></script>

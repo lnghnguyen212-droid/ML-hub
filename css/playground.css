@@ -113,3 +113,130 @@
         padding: 18px;
     }
 }
+/* ========================
+   DA2 - BREAST CANCER
+======================== */
+
+#cancer-lab {
+    margin: 20px 0;
+    padding: 26px;
+    border: 1px solid rgba(150, 170, 220, 0.2);
+    border-radius: 22px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+}
+
+#cancer-lab[hidden] {
+    display: none !important;
+}
+
+#cancer-lab h3 {
+    color: #f1f5f9;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.cancer-description {
+    color: #a5b4fc;
+    font-size: 13px;
+}
+
+.cancer-warning {
+    color: #fcd34d !important;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#cancer-form details {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #35435f;
+    border-radius: 12px;
+    background: #141e32;
+}
+
+#cancer-form summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.cancer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.cancer-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+.cancer-grid input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #3b4865;
+    border-radius: 10px;
+    background: #192238;
+    color: #ffffff;
+    font-size: 15px;
+    color-scheme: dark;
+}
+
+.cancer-grid input:focus {
+    outline: none;
+    border-color: #91a7ef;
+}
+
+#cancer-sample,
+#cancer-predict {
+    width: 100%;
+    padding: 14px;
+    margin-top: 18px;
+    border: 1px solid #7188c7;
+    border-radius: 12px;
+    background: #344675;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#cancer-sample:hover,
+#cancer-predict:hover {
+    background: #526ba8;
+}
+
+#cancer-result:not(:empty) {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: 14px;
+    background: #0d1527;
+    color: #e2e8f0;
+}
+
+#cancer-result p {
+    margin: 14px 0 8px;
+}
+
+#cancer-result progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    accent-color: #91a7ef;
+}
+
+@media (max-width: 600px) {
+    .cancer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #cancer-lab {
+        padding: 18px;
+    }
+}
