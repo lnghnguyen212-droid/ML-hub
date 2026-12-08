@@ -1,7 +1,8 @@
 
 import os
 import secrets
-
+from fastapi.responses import RedirectResponse
+from urllib.parse import urlencode
 from pathlib import Path
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -304,6 +305,34 @@ def sso_verify(data: SSOInput):
         "success": True,
         "username": username
     }
+@app.get("/sso/authorize/{project}")
+def sso_authorize(
+    project: str,
+    state: str,
+    request: Request
+):
+    username = request.session.get("user")
+
+    if not username:
+        raise HTTPException(401, "Vui lòng đăng nhập DA4!")
+
+    if project not in CLIENTS:
+        raise HTTPException(404, "Dự án không tồn tại!")
+
+    code = create_code(username, project)
+
+    params = urlencode({
+        "code": code,
+        "state": state
+    })
+
+    url = CLIENTS[project]["url"]
+
+    return RedirectResponse(
+        f"{url}/sso/callback?{params}",
+        status_code=303,
+        headers={"Cache-Control": "no-store"}
+    )
 # Ket noi CSS
 app.mount(
     "/css",
