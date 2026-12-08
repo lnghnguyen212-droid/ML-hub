@@ -24,7 +24,7 @@ const projects = [
         api: ''
     },
     {
-        name: 'ML Nexus',
+        name: 'ML Hub',
         desc: 'Nền tảng trung tâm tích hợp và quản lý các ứng dụng Machine Learning.',
         tags: ['FastAPI', 'Integration', 'SSO'],
         icon: '◈',

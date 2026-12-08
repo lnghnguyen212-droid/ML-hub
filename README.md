@@ -1,8 +1,8 @@
-# ML Nexus – Nền tảng tích hợp Machine Learning
+# ML Hub – Nền tảng tích hợp Machine Learning
 
 ## 1. Giới thiệu
 
-ML Nexus là nền tảng web trung tâm được xây dựng nhằm tích hợp, quản lý và khai thác các ứng dụng Machine Learning thuộc chuyên ngành Khoa học Dữ liệu.
+ML Hub là nền tảng web trung tâm được xây dựng nhằm tích hợp, quản lý và khai thác các ứng dụng Machine Learning thuộc chuyên ngành Khoa học Dữ liệu.
 
 Hệ thống cho phép người dùng khám phá các đồ án, thực hiện dự đoán trực tuyến, kiểm tra trạng thái dịch vụ và sử dụng cơ chế xác thực tập trung.
 
@@ -13,7 +13,7 @@ Hệ thống cho phép người dùng khám phá các đồ án, thực hiện d
 | DA1 | Iris Classifier | Phân loại hoa Iris bằng SVM |
 | DA2 | Breast Cancer SVM | Hỗ trợ phân loại khối u |
 | DA3 | Air Quality Forecasting | Dự báo chất lượng không khí |
-| DA4 | ML Nexus | Tích hợp và quản lý các ứng dụng |
+| DA4 | ML Hub | Tích hợp và quản lý các ứng dụng |
 
 ## 3. Chức năng chính
 
@@ -37,7 +37,7 @@ Hệ thống cho phép người dùng khám phá các đồ án, thực hiện d
 
 ## 5. Kiến trúc hệ thống
 
-ML Nexus sử dụng kiến trúc mô-đun, trong đó mỗi ứng dụng Machine Learning được triển khai độc lập. DA4 đóng vai trò trung tâm điều phối yêu cầu, xác thực người dùng và kết nối các dịch vụ.
+ML Hub sử dụng kiến trúc mô-đun, trong đó mỗi ứng dụng Machine Learning được triển khai độc lập. DA4 đóng vai trò trung tâm điều phối yêu cầu, xác thực người dùng và kết nối các dịch vụ.
 
 DA3 là ứng dụng công khai, không yêu cầu đăng nhập riêng.
 

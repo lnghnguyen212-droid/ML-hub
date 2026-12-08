@@ -31,7 +31,7 @@ from .auth import register_user, login_user
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 app = FastAPI(
-    title="ML Nexus API",
+    title="ML Hub API",
     version="1.0.0"
 )
 
@@ -119,7 +119,7 @@ def logout(request: Request):
 @app.get("/health")
 def health():
     return {
-        "service": "ML Nexus",
+        "service": "ML Hub",
         "status": "online"
     }
 
