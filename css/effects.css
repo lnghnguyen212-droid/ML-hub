@@ -1,0 +1,212 @@
+
+/* ===== 1. CURSOR SPOTLIGHT ===== */
+
+.card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        300px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(150, 170, 255, 0.25),
+        transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+
+/* ===== 2. 3D TILT CARDS ===== */
+
+.cards {
+    perspective: 1200px;
+}
+
+.card {
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease,
+                box-shadow 0.4s ease;
+    will-change: transform;
+}
+
+.card:hover {
+    box-shadow: 0 20px 50px rgba(100, 120, 255, 0.2);
+}
+
+
+/* ===== 3. BORDER BEAM ===== */
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+
+    background: conic-gradient(
+        from var(--beam-angle),
+        transparent 55%,
+        #798bff,
+        #c7b5ff,
+        #83eaff,
+        transparent 85%
+    );
+
+    mask: linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+
+    mask-composite: exclude;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    animation: borderBeam 4s linear infinite;
+}
+
+.card:hover::after {
+    opacity: 1;
+}
+
+@property --beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes borderBeam {
+    to {
+        --beam-angle: 360deg;
+    }
+}
+
+
+/* ===== 4. CINEMATIC SCROLL REVEAL ===== */
+
+.fx-reveal {
+    animation: cinematicReveal 0.9s
+               cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0s);
+}
+
+@keyframes cinematicReveal {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+        filter: blur(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+
+/* ===== 5. DATA FLOW ANIMATION ===== */
+
+.architecture > i {
+    position: relative;
+    display: block;
+    font-style: normal;
+    color: #a5b4fc;
+    animation: dataPulse 2s ease-in-out infinite;
+}
+
+.architecture > i:nth-of-type(2) {
+    animation-delay: 0.6s;
+}
+
+@keyframes dataPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: translateY(-3px);
+        text-shadow: none;
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(3px);
+        text-shadow: 0 0 15px #8ba7ff;
+    }
+}
+
+.architecture .panel {
+    animation: systemPulse 4s ease-in-out infinite;
+}
+
+@keyframes systemPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 transparent;
+    }
+
+    50% {
+        box-shadow: 0 0 24px rgba(130, 150, 255, 0.18);
+    }
+}
+
+
+/* ===== 6. MAGNETIC BUTTONS ===== */
+
+#home .primary,
+#launch {
+    transition: transform 0.25s ease,
+                box-shadow 0.3s ease;
+}
+
+#home .primary:hover,
+#launch:hover {
+    box-shadow: 0 8px 30px rgba(140, 155, 255, 0.35);
+}
+
+
+/* ===== 7. SCROLL PROGRESS ===== */
+
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+
+    background: linear-gradient(
+        90deg,
+        #7895ff,
+        #b8a5ff,
+        #8cecff
+    );
+
+    box-shadow: 0 0 12px #a5b4fc;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+
+/* ===== ACCESSIBILITY ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-reveal,
+    .card::after,
+    .architecture > i,
+    .architecture .panel {
+        animation: none !important;
+    }
+
+    .card,
+    #launch,
+    #home .primary {
+        transform: none !important;
+        transition: none !important;
+    }
+}
