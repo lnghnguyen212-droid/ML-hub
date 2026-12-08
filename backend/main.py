@@ -17,7 +17,11 @@ from .gateway import (
     get_air_quality_sample
 )
 import httpx
-from .database import init_db
+from .database import (
+    init_db,
+    save_prediction,
+    get_history
+)
 from .auth import register_user, login_user
 
 
@@ -126,7 +130,7 @@ async def services(request: Request):
         )
 
     return await check_all_services()
-
+# du doan da1
 @app.post("/api/da1/predict")
 async def da1_predict(data: dict, request: Request):
 
@@ -137,7 +141,16 @@ async def da1_predict(data: dict, request: Request):
         )
 
     try:
-        return await predict_iris(data)
+        result = await predict_iris(data)
+
+        save_prediction(
+            request.session["user"],
+            "DA1",
+            data,
+            result
+        )
+
+        return result
 
     except httpx.RequestError:
         raise HTTPException(
@@ -161,7 +174,16 @@ async def da2_predict(data: dict, request: Request):
         )
 
     try:
-        return await predict_cancer(data)
+        result = await predict_cancer(data)
+
+        save_prediction(
+            request.session["user"],
+            "DA2",
+            data,
+            result
+        )
+
+        return result
 
     except httpx.RequestError:
         raise HTTPException(
@@ -174,7 +196,6 @@ async def da2_predict(data: dict, request: Request):
             status_code=e.response.status_code,
             detail="Dịch vụ DA2 không thể xử lý yêu cầu!"
         )
-
 
 # API lay du lieu mau DA2
 @app.get("/api/da2/sample")
@@ -211,7 +232,16 @@ async def da3_predict(data: dict, request: Request):
         )
 
     try:
-        return await predict_air_quality(data)
+        result = await predict_air_quality(data)
+
+        save_prediction(
+            request.session["user"],
+            "DA3",
+            data,
+            result
+        )
+
+        return result
 
     except httpx.RequestError:
         raise HTTPException(
@@ -224,7 +254,6 @@ async def da3_predict(data: dict, request: Request):
             status_code=e.response.status_code,
             detail="Dịch vụ DA3 không thể xử lý yêu cầu!"
         )
-
 # API lay du lieu mau DA3
 @app.get("/api/da3/sample")
 async def da3_sample(request: Request):
