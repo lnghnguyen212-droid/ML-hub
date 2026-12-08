@@ -141,16 +141,7 @@ async def da1_predict(data: dict, request: Request):
         )
 
     try:
-        result = await predict_iris(data)
-
-        save_prediction(
-            request.session["user"],
-            "DA1",
-            data,
-            result
-        )
-
-        return result
+        return await predict_iris(data)
 
     except httpx.RequestError:
         raise HTTPException(
@@ -174,16 +165,7 @@ async def da2_predict(data: dict, request: Request):
         )
 
     try:
-        result = await predict_cancer(data)
-
-        save_prediction(
-            request.session["user"],
-            "DA2",
-            data,
-            result
-        )
-
-        return result
+        return await predict_cancer(data)
 
     except httpx.RequestError:
         raise HTTPException(
@@ -196,6 +178,7 @@ async def da2_predict(data: dict, request: Request):
             status_code=e.response.status_code,
             detail="Dịch vụ DA2 không thể xử lý yêu cầu!"
         )
+
 
 # API lay du lieu mau DA2
 @app.get("/api/da2/sample")
@@ -232,16 +215,7 @@ async def da3_predict(data: dict, request: Request):
         )
 
     try:
-        result = await predict_air_quality(data)
-
-        save_prediction(
-            request.session["user"],
-            "DA3",
-            data,
-            result
-        )
-
-        return result
+        return await predict_air_quality(data)
 
     except httpx.RequestError:
         raise HTTPException(
@@ -254,6 +228,7 @@ async def da3_predict(data: dict, request: Request):
             status_code=e.response.status_code,
             detail="Dịch vụ DA3 không thể xử lý yêu cầu!"
         )
+
 # API lay du lieu mau DA3
 @app.get("/api/da3/sample")
 async def da3_sample(request: Request):
