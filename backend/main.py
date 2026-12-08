@@ -8,6 +8,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel, Field
+from .sso import (
+    init_sso,
+    create_code,
+    verify_code,
+    CLIENTS
+)
 from .gateway import (
     check_all_services,
     predict_iris,
@@ -42,6 +48,7 @@ app.add_middleware(
 @app.on_event("startup")
 def startup():
     init_db()
+    init_sso()
 
 
 # Du lieu dang nhap va dang ky
@@ -249,6 +256,54 @@ async def da3_sample(request: Request):
             status_code=e.response.status_code,
             detail="Không thể lấy dữ liệu mẫu DA3!"
         )
+    # Du lieu xac minh SSO
+class SSOInput(BaseModel):
+    code: str
+    project: str
+    client_secret: str
+
+
+# Cap ma xac thuc
+@app.post("/api/sso/create/{project}")
+def sso_create(project: str, request: Request):
+
+    username = request.session.get("user")
+
+    if not username:
+        raise HTTPException(401, "Chưa đăng nhập!")
+
+    if project not in CLIENTS:
+        raise HTTPException(404, "Dự án không tồn tại!")
+
+    if request.headers.get("origin") != \
+            "https://mlhub-da4-app.onrender.com":
+        raise HTTPException(403, "Origin không hợp lệ!")
+
+    code = create_code(username, project)
+
+    return {"code": code}
+
+
+# Xac minh ma xac thuc
+@app.post("/api/sso/verify")
+def sso_verify(data: SSOInput):
+
+    username = verify_code(
+        data.code,
+        data.project,
+        data.client_secret
+    )
+
+    if not username:
+        raise HTTPException(
+            401,
+            "Mã xác thực không hợp lệ!"
+        )
+
+    return {
+        "success": True,
+        "username": username
+    }
 # Ket noi CSS
 app.mount(
     "/css",
