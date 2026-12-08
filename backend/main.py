@@ -17,11 +17,7 @@ from .gateway import (
     get_air_quality_sample
 )
 import httpx
-from .database import (
-    init_db,
-    save_prediction,
-    get_history
-)
+from .database import init_db
 from .auth import register_user, login_user
 
 
