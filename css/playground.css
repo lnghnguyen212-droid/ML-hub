@@ -354,3 +354,64 @@
         padding: 18px;
     }
 }
+#movie-lab[hidden] {
+    display: none !important;
+}
+
+#movie-lab input,
+#movie-lab select {
+    width: 100%;
+    margin: 10px 0 18px;
+    padding: 14px;
+    border-radius: 12px;
+}
+
+#movie-results {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(145px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.lab-movie-card {
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    background: rgba(255,255,255,.06);
+    transition: transform .3s, box-shadow .3s;
+}
+
+.lab-movie-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 25px rgba(90,170,255,.25);
+}
+
+.lab-movie-poster {
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #20364d;
+    display: grid;
+    place-items: center;
+}
+
+.lab-movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lab-movie-card h4 {
+    margin: 12px 0 8px;
+    font-size: 15px;
+}
+
+.lab-movie-card p {
+    font-size: 12px;
+    color: #cfdeef;
+}
+
+.lab-movie-card progress {
+    width: 100%;
+}

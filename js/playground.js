@@ -8,6 +8,7 @@ function preview() {
     $("#iris-lab").hidden = index !== 0;
     $("#cancer-lab").hidden = index !== 1;
     $("#air-lab").hidden = index !== 2;
+    $("#movie-lab").hidden = index !== 3;
 
     $("#iris-result").textContent = "";
     $("#cancer-result").textContent = "";
@@ -403,5 +404,189 @@ $("#air-form").onsubmit = async (event) => {
         result.textContent = error.message;
     } finally {
         button.disabled = false;
+    }
+};
+// =========================
+// DA4 - MOVIEMATCH
+// =========================
+
+async function movieRequest(url) {
+
+    const response = await fetch(url);
+
+    if (response.status === 401) {
+        throw new Error("Vui lòng đăng nhập ML Hub!");
+    }
+
+    if (!response.ok) {
+        throw new Error("Không thể kết nối MovieMatch!");
+    }
+
+    return await response.json();
+}
+
+
+$("#movie-search-form").onsubmit = async event => {
+
+    event.preventDefault();
+
+    const button = $("#movie-search");
+    const status = $("#movie-status");
+    const select = $("#movie-select");
+
+    button.disabled = true;
+    $("#movie-recommend").disabled = true;
+    status.textContent = "Đang tìm kiếm phim...";
+    select.replaceChildren();
+    $("#movie-results").replaceChildren();
+
+    try {
+
+        const query = $("#movie-query").value.trim();
+
+        const movies = await movieRequest(
+            "/api/da4/movies?q=" +
+            encodeURIComponent(query)
+        );
+
+        if (!movies.length) {
+
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Không tìm thấy phim";
+            select.append(option);
+
+            status.textContent = "Hãy thử tên phim khác.";
+            return;
+        }
+
+        movies.forEach(movie => {
+
+            const option = document.createElement("option");
+
+            option.value = movie.movie_id;
+            option.textContent = movie.title;
+
+            select.append(option);
+        });
+
+        status.textContent =
+            "Tìm thấy " + movies.length + " bộ phim.";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        $("#movie-recommend").disabled = false;
+
+    }
+};
+
+
+$("#movie-recommend").onclick = async () => {
+
+    const id = $("#movie-select").value;
+    const k = $("#movie-k").value;
+    const status = $("#movie-status");
+    const results = $("#movie-results");
+    const button = $("#movie-recommend");
+
+    if (!id) {
+
+        status.textContent = "Hãy chọn một bộ phim!";
+        return;
+
+    }
+
+    button.disabled = true;
+    $("#movie-search").disabled = true;
+    results.replaceChildren();
+
+    status.textContent = "Đang tìm phim tương đồng...";
+
+    try {
+
+        const movies = await movieRequest(
+            `/api/da4/recommendations/${id}?limit=${k}`
+        );
+
+        if (!movies.length) {
+            status.textContent =
+                "Chưa có phim tương đồng trong mô hình.";
+            return;
+        }
+
+        for (const movie of movies) {
+
+            const card = document.createElement("article");
+            card.className = "lab-movie-card";
+
+            const poster = document.createElement("div");
+            poster.className = "lab-movie-poster";
+            poster.textContent = "🎬";
+
+            const title = document.createElement("h4");
+            title.textContent = movie.title;
+
+            const genre = document.createElement("p");
+            genre.textContent = movie.genres;
+
+            const similarity = document.createElement("p");
+
+            similarity.textContent =
+                "Độ tương đồng: " +
+                Number(movie.similarity).toFixed(4);
+
+            const bar = document.createElement("progress");
+            bar.max = 1;
+
+            bar.value = Math.min(
+                1, Math.max(0, Number(movie.similarity))
+            );
+
+            card.append(
+                poster, title, genre, similarity, bar
+            );
+
+            results.append(card);
+
+            movieRequest(
+                "/api/da4/images/" + movie.movie_id
+            )
+            .then(data => {
+
+                if (data.poster) {
+
+                    const img = document.createElement("img");
+
+                    img.src = data.poster;
+                    img.alt = movie.title;
+                    img.loading = "lazy";
+
+                    img.onload = () =>
+                        poster.replaceChildren(img);
+
+                }
+
+            })
+            .catch(() => {});
+
+        }
+
+        status.textContent =
+            "Đã tìm được " + movies.length + " phim tương đồng.";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        $("#movie-search").disabled = false;
+
     }
 };

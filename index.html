@@ -195,6 +195,59 @@
     <div id="air-result" role="status"></div>
 
 </div>
+<div id="movie-lab" class="panel" hidden>
+
+    <h3>MovieMatch — Gợi ý phim</h3>
+
+    <p>
+        Item–Item Collaborative Filtering
+        · Adjusted Cosine Similarity
+    </p>
+
+    <form id="movie-search-form">
+
+        <label for="movie-query">
+            Tên phim yêu thích
+        </label>
+
+        <input id="movie-query"
+               type="text"
+               placeholder="Ví dụ: Toy Story"
+               required>
+
+        <button type="submit" id="movie-search">
+            Tìm phim
+        </button>
+
+    </form>
+
+    <label for="movie-select">
+        Chọn phim
+    </label>
+
+    <select id="movie-select">
+        <option value="">Hãy tìm kiếm phim</option>
+    </select>
+
+    <label for="movie-k">
+        Số lượng phim gợi ý
+    </label>
+
+    <select id="movie-k">
+        <option value="5">Top 5</option>
+        <option value="10" selected>Top 10</option>
+        <option value="20">Top 20</option>
+    </select>
+
+    <button id="movie-recommend" type="button">
+        Gợi ý phim tương đồng →
+    </button>
+
+    <p id="movie-status" role="status"></p>
+
+    <div id="movie-results"></div>
+
+</div>
         <button id="health-check" type="button">
             Kiểm tra API
         </button>

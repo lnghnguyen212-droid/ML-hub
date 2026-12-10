@@ -1,5 +1,7 @@
 
 import os
+from fastapi import Query
+from .config import PROJECTS
 import secrets
 from fastapi.responses import RedirectResponse
 from urllib.parse import urlencode
@@ -332,6 +334,90 @@ def sso_authorize(
         f"{url}/sso/callback?{params}",
         status_code=303,
         headers={"Cache-Control": "no-store"}
+    )
+    # =========================
+# DA4 - MOVIEMATCH
+# =========================
+
+async def movie_api(path, params=None):
+
+    api_key = os.getenv("MLHUB_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            503, "Chưa cấu hình kết nối MovieMatch"
+        )
+
+    url = PROJECTS["da4"]["url"]
+
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+
+            response = await client.get(
+                url + path,
+                params=params,
+                headers={
+                    "X-MLHub-Key": api_key
+                }
+            )
+
+            response.raise_for_status()
+
+            return response.json()
+
+    except httpx.RequestError:
+        raise HTTPException(
+            503, "Không thể kết nối MovieMatch"
+        )
+
+    except httpx.HTTPStatusError:
+        raise HTTPException(
+            502, "MovieMatch không thể xử lý yêu cầu"
+        )
+
+
+@app.get("/api/da4/movies")
+async def da4_movies(
+    request: Request,
+    q: str = Query("", max_length=150)
+):
+
+    if not request.session.get("user"):
+        raise HTTPException(401, "Vui lòng đăng nhập!")
+
+    return await movie_api(
+        "/api/movies",
+        {"q": q}
+    )
+
+
+@app.get("/api/da4/recommendations/{movie_id}")
+async def da4_recommendations(
+    movie_id: int,
+    request: Request,
+    limit: int = Query(10, ge=1, le=20)
+):
+
+    if not request.session.get("user"):
+        raise HTTPException(401, "Vui lòng đăng nhập!")
+
+    return await movie_api(
+        f"/api/recommendations/{movie_id}",
+        {"limit": limit}
+    )
+
+
+@app.get("/api/da4/images/{movie_id}")
+async def da4_images(
+    movie_id: int,
+    request: Request
+):
+
+    if not request.session.get("user"):
+        raise HTTPException(401, "Vui lòng đăng nhập!")
+
+    return await movie_api(
+        f"/api/images/{movie_id}"
     )
 # Ket noi CSS
 app.mount(
