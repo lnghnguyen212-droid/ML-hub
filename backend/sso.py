@@ -15,6 +15,10 @@ CLIENTS = {
     "da2": {
         "url": "https://breast-cancer-svm-api-6yrq.onrender.com",
         "secret_env": "SSO_DA2_SECRET"
+    },
+    "da4": {
+        "url": "https://moviematch-as9v.onrender.com",
+        "secret_env": "SSO_DA4_SECRET"
     }
 }
 
