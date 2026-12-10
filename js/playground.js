@@ -553,27 +553,28 @@ $("#movie-recommend").onclick = async () => {
 
             results.append(card);
 
-            movieRequest(
-                "/api/da4/images/" + movie.movie_id
-            )
-            .then(data => {
+            movieRequest("/api/da4/images/" + movie.movie_id)
+    .then(data => {
+        if (!data.poster) return;
 
-                if (data.poster) {
+        const img = document.createElement("img");
 
-                    const img = document.createElement("img");
+        img.alt = movie.title;
 
-                    img.src = data.poster;
-                    img.alt = movie.title;
-                    img.loading = "lazy";
+        img.onload = () => {
+            poster.replaceChildren(img);
+        };
 
-                    img.onload = () =>
-                        poster.replaceChildren(img);
+        img.onerror = () => {
+            console.error("Không tải được ảnh:", data.poster);
+        };
 
-                }
-
-            })
-            .catch(() => {});
-
+        img.src = data.poster;
+    })
+    .catch(error => {
+        console.error("Lỗi API poster:", error);
+    });
+           
         }
 
         status.textContent =

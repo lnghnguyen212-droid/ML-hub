@@ -5,7 +5,7 @@ $('#launch').onclick = () => {
 
     if (!url) return;
 
-    if (selected === 0 || selected === 1) {
+    if (selected === 0 || selected === 1 || selected === 3) {
         window.open(
             url.replace(/\/$/, '') + '/sso/start',
             '_blank',
