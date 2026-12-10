@@ -593,16 +593,3 @@ $("#movie-recommend").onclick = async () => {
 
     }
 };
-/* Khắc phục chữ tràn khỏi thẻ phim */
-.lab-movie-card {
-    min-width: 0;
-}
-
-.lab-movie-card h4,
-.lab-movie-card p {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: normal;
-    line-height: 1.6;
-    max-width: 100%;
-}
