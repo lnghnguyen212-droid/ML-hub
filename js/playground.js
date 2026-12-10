@@ -532,7 +532,9 @@ $("#movie-recommend").onclick = async () => {
             title.textContent = movie.title;
 
             const genre = document.createElement("p");
-            genre.textContent = movie.genres;
+           genre.textContent = (movie.genres || "")
+    .split("|")
+    .join(" · ");
 
             const similarity = document.createElement("p");
 
@@ -591,3 +593,16 @@ $("#movie-recommend").onclick = async () => {
 
     }
 };
+/* Khắc phục chữ tràn khỏi thẻ phim */
+.lab-movie-card {
+    min-width: 0;
+}
+
+.lab-movie-card h4,
+.lab-movie-card p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.6;
+    max-width: 100%;
+}
