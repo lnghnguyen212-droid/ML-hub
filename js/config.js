@@ -24,11 +24,11 @@ const projects = [
         api: ''
     },
     {
-        name: 'ML Hub',
-        desc: 'Nền tảng trung tâm tích hợp và quản lý các ứng dụng Machine Learning.',
-        tags: ['FastAPI', 'Integration', 'SSO'],
-        icon: '◈',
-        url: window.location.href.split('#')[0],
+        name: 'MovieMatch',
+        desc: 'Hệ thống gợi ý phim tương đồng và cá nhân hóa sở thích người dùng.',
+        tags: ['Collaborative Filtering', 'Adjusted Cosine', 'Recommendation'],
+        icon: '▶',
+        url: 'https://moviematch-as9v.onrender.com',
         api: ''
     }
 ];

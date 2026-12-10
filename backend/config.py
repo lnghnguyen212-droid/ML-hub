@@ -1,4 +1,3 @@
-
 PROJECTS = {
     "da1": {
         "name": "Iris Classifier",
@@ -14,5 +13,10 @@ PROJECTS = {
         "name": "Air Quality Forecasting",
         "url": "https://da3-air-quality.onrender.com",
         "health": "/_stcore/health"
+    },
+    "da4": {
+        "name": "MovieMatch",
+        "url": "https://moviematch-as9v.onrender.com",
+        "health": "/health"
     }
 }
