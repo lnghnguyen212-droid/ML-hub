@@ -1,1 +1,211 @@
-#about .copy{padding:24px 0}
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* ===== ABOUT SECTION ===== */
+
+#about {
+    min-height: 100vh;
+    height: auto;
+    padding-top: 110px;
+    padding-bottom: 60px;
+
+    font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+#about .copy {
+    width: 100%;
+    max-width: 650px;
+}
+
+/* ===== TIÊU ĐỀ ===== */
+
+#about small {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #C5B5FF;
+}
+
+#about h2 {
+    font-size: clamp(38px, 5vw, 65px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 15px 0 20px;
+
+    background: linear-gradient(
+        100deg,
+        #FFFFFF 20%,
+        #C6B8FF 70%,
+        #8CDFFF
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ===== NỘI DUNG GIỚI THIỆU ===== */
+
+#about .about-intro {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #E0E4EF;
+}
+
+#about .about-intro strong {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* ===== MÀU RIÊNG TỪNG ĐỒ ÁN ===== */
+
+#about .da1 {
+    --accent: #C7A6FF;
+}
+
+#about .da2 {
+    --accent: #FFA3C6;
+}
+
+#about .da3 {
+    --accent: #7CE5FF;
+}
+
+#about .da4 {
+    --accent: #FFD18C;
+}
+
+/* ===== DANH SÁCH ĐỒ ÁN ===== */
+
+#about .about-projects {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 24px 0;
+}
+
+#about .about-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    padding: 14px 16px;
+
+    border-left: 2px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 8%, transparent),
+        transparent
+    );
+
+    transition: transform 0.3s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+/* ===== HIỆU ỨNG HOVER ===== */
+
+#about .about-item:hover {
+    transform: translateX(8px);
+
+    background: color-mix(
+        in srgb,
+        var(--accent) 12%,
+        transparent
+    );
+
+    box-shadow: -4px 0 18px
+        color-mix(
+            in srgb,
+            var(--accent) 18%,
+            transparent
+        );
+}
+
+/* ===== MÃ ĐỒ ÁN ===== */
+
+#about .about-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    padding-top: 4px;
+    flex-shrink: 0;
+}
+
+/* ===== TÊN ĐỒ ÁN ===== */
+
+#about .about-item h3 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--accent);
+    margin: 0 0 6px;
+}
+
+/* ===== MÔ TẢ ĐỒ ÁN ===== */
+
+#about .about-item p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #E0E4EF;
+    margin: 0;
+}
+
+/* ===== TECHNOLOGY TAGS ===== */
+
+#about .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#about .tags span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    color: #E3E7FF;
+
+    padding: 8px 14px;
+    border: 1px solid rgba(174, 184, 223, 0.3);
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.04);
+    transition: 0.3s ease;
+}
+
+#about .tags span:hover {
+    color: #FFFFFF;
+    border-color: #C5B5FF;
+    background: rgba(197, 181, 255, 0.12);
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+
+    #about {
+        padding-top: 90px;
+        padding-bottom: 40px;
+    }
+
+    #about .copy {
+        max-width: 100%;
+    }
+
+    #about .about-item {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    #about .about-item h3 {
+        font-size: 16px;
+    }
+
+    #about .about-item p {
+        font-size: 13px;
+    }
+}
