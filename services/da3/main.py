@@ -2,18 +2,16 @@
 import joblib
 import pandas as pd
 import sklearn
-import logging
+
 
 from pathlib import Path
 from fastapi import FastAPI
 from pydantic import BaseModel, FiniteFloat
-from database import init_db, save_prediction
+
 
 app = FastAPI(title="DA3 - Air Quality Estimation")
 
-@app.on_event("startup")
-def startup():
-    init_db()
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -74,13 +72,6 @@ def predict(data: AirQualityInput):
 
     prediction = float(model.predict(X)[0])
 
-    try:
-        save_prediction(
-            data.model_dump(),
-            round(prediction, 2)
-        )
-    except Exception:
-        logging.exception("Khong luu duoc du bao DA3")
 
     return {
         "pm25": round(prediction, 2),
