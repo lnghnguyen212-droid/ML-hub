@@ -1,354 +1,63 @@
-
 import os
-from fastapi import Query
-from .config import PROJECTS
-import secrets
-from fastapi.responses import RedirectResponse
-from urllib.parse import urlencode
-from pathlib import Path
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from starlette.middleware.sessions import SessionMiddleware
-from pydantic import BaseModel, Field
-from .sso import (
-    init_sso,
-    create_code,
-    verify_code,
-    CLIENTS
-)
-from .gateway import (
-    check_all_services,
-    predict_iris,
-    predict_cancer,
-    get_cancer_sample,
-    predict_air_quality,
-    get_air_quality_sample
-)
 import httpx
-from .database import init_db
-from .auth import register_user, login_user
-
+from importlib import import_module
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
+from .config import PROJECTS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-app = FastAPI(
-    title="ML Hub API",
-    version="1.0.0"
-)
+app = FastAPI(title="ML Hub Guest", docs_url=None, redoc_url=None, openapi_url=None)
 
 
-# Cau hinh phien dang nhap
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=os.getenv("SESSION_SECRET") or secrets.token_hex(32),
-    same_site="lax",
-    https_only=os.getenv("RENDER") == "true"
-)
-
-
-# Khoi tao database
-@app.on_event("startup")
-def startup():
-    init_db()
-    init_sso()
-
-
-# Du lieu dang nhap va dang ky
-class UserInput(BaseModel):
-    username: str = Field(min_length=1, max_length=255)
-    password: str = Field(min_length=8, max_length=128)
-
-
-# API dang ky
-@app.post("/api/register")
-def register(data: UserInput):
-    success, message = register_user(
-        data.username, data.password
-    )
-
-    if not success:
-        raise HTTPException(400, message)
-
-    return {
-        "success": True,
-        "message": message
-    }
-
-
-# API dang nhap
-@app.post("/api/login")
-def login(data: UserInput, request: Request):
-    success, message = login_user(
-        data.username, data.password
-    )
-
-    if not success:
-        raise HTTPException(401, message)
-
-    request.session["user"] = data.username
-
-    return {
-        "success": True,
-        "message": message,
-        "username": data.username
-    }
-
-
-# Kiem tra tai khoan dang nhap
-@app.get("/api/me")
-def get_current_user(request: Request):
-    username = request.session.get("user")
-
-    if not username:
-        raise HTTPException(401, "Chưa đăng nhập")
-
-    return {"username": username}
-
-
-# API dang xuat
-@app.post("/api/logout")
-def logout(request: Request):
-    request.session.clear()
-
-    return {
-        "success": True,
-        "message": "Đăng xuất thành công!"
-    }
-
-
-# Kiem tra trang thai DA4
 @app.get("/health")
 def health():
-    return {
-        "service": "ML Hub",
-        "status": "online"
-    }
+    return {"service": "ML Hub Guest", "status": "online"}
 
 
-# Kiem tra trang thai DA1, DA2, DA3
-@app.get("/api/services")
-async def services(request: Request):
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
+# Load only the selected bundled model. Guest predictions never use the account DB.
+LABS = {"da1": "IrisInput", "da2": "CancerInput", "da3": "AirQualityInput"}
 
-    return await check_all_services()
-# du doan da1
-@app.post("/api/da1/predict")
-async def da1_predict(data: dict, request: Request):
 
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
-
+def lab(project):
+    if project not in LABS:
+        raise HTTPException(404, "Không có mô hình này")
     try:
-        return await predict_iris(data)
+        return import_module(f"services.{project}.main")
+    except Exception as exc:
+        raise HTTPException(503, f"Chưa tải được mô hình {project.upper()}") from exc
 
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Không thể kết nối dịch vụ DA1!"
-        )
 
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(
-            status_code=e.response.status_code,
-            detail="Dịch vụ DA1 không thể xử lý yêu cầu!"
-        )
-    # API du doan DA2
-@app.post("/api/da2/predict")
-async def da2_predict(data: dict, request: Request):
+@app.get("/api/{project}/sample")
+def sample(project: str):
+    if project not in ("da2", "da3"):
+        raise HTTPException(404)
+    return lab(project).sample()
 
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
 
+@app.post("/api/{project}/predict")
+def predict(project: str, data: dict):
+    module = lab(project)
     try:
-        return await predict_cancer(data)
+        inputs = getattr(module, LABS[project])(**data)
+    except ValidationError:
+        raise HTTPException(422, "Thông số đầu vào không hợp lệ")
+    return module.predict(inputs)
 
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Không thể kết nối dịch vụ DA2!"
-        )
-
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(
-            status_code=e.response.status_code,
-            detail="Dịch vụ DA2 không thể xử lý yêu cầu!"
-        )
-
-
-# API lay du lieu mau DA2
-@app.get("/api/da2/sample")
-async def da2_sample(request: Request):
-
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
-
-    try:
-        return await get_cancer_sample()
-
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Không thể kết nối dịch vụ DA2!"
-        )
-
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(
-            status_code=e.response.status_code,
-            detail="Không thể lấy dữ liệu mẫu!"
-        )
-    # API du doan DA3
-@app.post("/api/da3/predict")
-async def da3_predict(data: dict, request: Request):
-
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
-
-    try:
-        return await predict_air_quality(data)
-
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Không thể kết nối dịch vụ DA3!"
-        )
-
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(
-            status_code=e.response.status_code,
-            detail="Dịch vụ DA3 không thể xử lý yêu cầu!"
-        )
-
-# API lay du lieu mau DA3
-@app.get("/api/da3/sample")
-async def da3_sample(request: Request):
-
-    if not request.session.get("user"):
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập!"
-        )
-
-    try:
-        return await get_air_quality_sample()
-
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Không thể kết nối dịch vụ DA3!"
-        )
-
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(
-            status_code=e.response.status_code,
-            detail="Không thể lấy dữ liệu mẫu DA3!"
-        )
-    # Du lieu xac minh SSO
-class SSOInput(BaseModel):
-    code: str
-    project: str
-    client_secret: str
-
-
-# Cap ma xac thuc
-@app.post("/api/sso/create/{project}")
-def sso_create(project: str, request: Request):
-
-    username = request.session.get("user")
-
-    if not username:
-        raise HTTPException(401, "Chưa đăng nhập!")
-
-    if project not in CLIENTS:
-        raise HTTPException(404, "Dự án không tồn tại!")
-
-    if request.headers.get("origin") != \
-            "https://mlhub-da4-app.onrender.com":
-        raise HTTPException(403, "Origin không hợp lệ!")
-
-    code = create_code(username, project)
-
-    return {"code": code}
-
-
-# Xac minh ma xac thuc
-@app.post("/api/sso/verify")
-def sso_verify(data: SSOInput):
-
-    username = verify_code(
-        data.code,
-        data.project,
-        data.client_secret
-    )
-
-    if not username:
-        raise HTTPException(
-            401,
-            "Mã xác thực không hợp lệ!"
-        )
-
-    return {
-        "success": True,
-        "username": username
-    }
-@app.get("/sso/authorize/{project}")
-def sso_authorize(
-    project: str,
-    state: str,
-    request: Request
-):
-    username = request.session.get("user")
-
-    if not username:
-        raise HTTPException(401, "Vui lòng đăng nhập DA4!")
-
-    if project not in CLIENTS:
-        raise HTTPException(404, "Dự án không tồn tại!")
-
-    code = create_code(username, project)
-
-    params = urlencode({
-        "code": code,
-        "state": state
-    })
-
-    url = CLIENTS[project]["url"]
-
-    return RedirectResponse(
-        f"{url}/sso/callback?{params}",
-        status_code=303,
-        headers={"Cache-Control": "no-store"}
-    )
-    # =========================
-# DA4 - MOVIEMATCH
-# =========================
 
 async def movie_api(path, params=None):
 
     api_key = os.getenv("MLHUB_API_KEY")
 
-    if not api_key:
+    guest_url = os.getenv("MOVIEMATCH_GUEST_URL", "").strip().rstrip("/")
+    if not guest_url and not api_key:
         raise HTTPException(
             503, "Chưa cấu hình kết nối MovieMatch"
         )
 
-    url = PROJECTS["da4"]["url"]
+    url = guest_url or PROJECTS["da4"]["url"]
 
     try:
         async with httpx.AsyncClient(timeout=60) as client:
@@ -356,9 +65,7 @@ async def movie_api(path, params=None):
             response = await client.get(
                 url + path,
                 params=params,
-                headers={
-                    "X-MLHub-Key": api_key
-                }
+                headers={} if guest_url else {"X-MLHub-Key": api_key}
             )
 
             response.raise_for_status()
@@ -378,12 +85,9 @@ async def movie_api(path, params=None):
 
 @app.get("/api/da4/movies")
 async def da4_movies(
-    request: Request,
     q: str = Query("", max_length=150)
 ):
 
-    if not request.session.get("user"):
-        raise HTTPException(401, "Vui lòng đăng nhập!")
 
     return await movie_api(
         "/api/movies",
@@ -394,12 +98,9 @@ async def da4_movies(
 @app.get("/api/da4/recommendations/{movie_id}")
 async def da4_recommendations(
     movie_id: int,
-    request: Request,
     limit: int = Query(10, ge=1, le=20)
 ):
 
-    if not request.session.get("user"):
-        raise HTTPException(401, "Vui lòng đăng nhập!")
 
     return await movie_api(
         f"/api/recommendations/{movie_id}",
@@ -410,11 +111,8 @@ async def da4_recommendations(
 @app.get("/api/da4/images/{movie_id}")
 async def da4_images(
     movie_id: int,
-    request: Request
 ):
 
-    if not request.session.get("user"):
-        raise HTTPException(401, "Vui lòng đăng nhập!")
 
     return await movie_api(
         f"/api/images/{movie_id}"
@@ -439,3 +137,4 @@ app.mount(
 @app.get("/")
 def home():
     return FileResponse(BASE_DIR / "index.html")
+
