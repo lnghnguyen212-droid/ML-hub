@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 httpx
-psycopg2-binary
-pwdlib[argon2]
-itsdangerous
+numpy
+pandas
+joblib
+scikit-learn==1.9.1
