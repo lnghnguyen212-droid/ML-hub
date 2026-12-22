@@ -13,27 +13,12 @@ function preview() {
     $("#iris-result").textContent = "";
     $("#cancer-result").textContent = "";
     $("#air-result").textContent = "";
-    $("#health-result").textContent = "";
 }
 $("#choose").onchange = preview;
 
 $("#inspect").onclick = () => {
     show(Number($("#choose").value));
     location.hash = "detail";
-};
-
-$("#health-check").onclick = async () => {
-    const button = $("#health-check");
-
-    button.disabled = true;
-    $("#health-result").textContent = "Đang kiểm tra...";
-
-    try {
-        $("#health-result").textContent =
-            await checkHealth(projects[Number($("#choose").value)]);
-    } finally {
-        button.disabled = false;
-    }
 };
 
 $("#iris-form").onsubmit = async (event) => {
@@ -63,7 +48,7 @@ $("#iris-form").onsubmit = async (event) => {
         });
 
         if (response.status === 401) {
-            throw new Error("Vui lòng đăng nhập trước khi dự đoán!");
+            throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
         }
 
         if (!response.ok) {
@@ -161,7 +146,7 @@ $("#cancer-sample").onclick = async () => {
         const response = await fetch("/api/da2/sample");
 
         if (response.status === 401) {
-            throw new Error("Vui lòng đăng nhập!");
+            throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
         }
 
         if (!response.ok) {
@@ -210,7 +195,7 @@ $("#cancer-form").onsubmit = async (event) => {
         });
 
         if (response.status === 401) {
-            throw new Error("Vui lòng đăng nhập!");
+            throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
         }
 
         if (!response.ok) {
@@ -323,7 +308,7 @@ $("#air-sample").onclick = async () => {
         const response = await fetch("/api/da3/sample");
 
         if (response.status === 401) {
-            throw new Error("Vui lòng đăng nhập!");
+            throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
         }
 
         if (!response.ok) {
@@ -372,7 +357,7 @@ $("#air-form").onsubmit = async (event) => {
         });
 
         if (response.status === 401) {
-            throw new Error("Vui lòng đăng nhập!");
+            throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
         }
 
         if (!response.ok) {
@@ -415,7 +400,7 @@ async function movieRequest(url) {
     const response = await fetch(url);
 
     if (response.status === 401) {
-        throw new Error("Vui lòng đăng nhập ML Hub!");
+        throw new Error("Dịch vụ dự đoán chưa sẵn sàng.");
     }
 
     if (!response.ok) {
