@@ -15,12 +15,27 @@
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="/css/playground.css?v=5">
     <link rel="stylesheet" href="css/effects.css?v=1">
+    <style>
+        .guest-actions { display:flex;align-items:center;gap:12px;white-space:nowrap }
+        .guest-actions span { color:#a7f3df;font-size:12px;font-weight:600 }
+        .guest-actions .button { font-size:14px;padding:8px 16px }
+        @media(max-width:900px) {
+            header { flex-wrap:wrap;gap:8px;padding:10px 4% }
+            header nav { order:3;width:100%;justify-content:center;gap:12px }
+            .guest-actions { gap:8px }
+            .guest-actions .button { font-size:12px;padding:5px 10px }
+        }
+    </style>
 </head>
 
 <body><canvas id="space" aria-hidden="true"></canvas>
     <header><a class="logo" href="#home">ML Hub</a>
         <nav><a href="#home">Trang chủ</a><a href="#about">Giới thiệu</a><a href="#projects">Dự án</a><a
-                href="#playground">Playground</a></nav><button id="login" type="button" onclick="location.hash='playground'">Thử ngay ↓</button>
+                href="#playground">Playground</a></nav>
+        <div class="guest-actions">
+            <span>Guest Mode</span>
+            <a class="button" href="https://mlhub-da4-app.onrender.com/" target="_blank" rel="noopener noreferrer">Đăng nhập ↗</a>
+        </div>
     </header>
     <main>
         <section id="home">
